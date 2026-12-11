@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="lumina-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+    <linearGradient id="lumina-glow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#1E40AF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#lumina-bg)" />
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="none" stroke="url(#lumina-glow)" stroke-width="2" />
+  <path
+    d="M21 17C21 15.8954 21.8954 15 23 15H28.5C29.6046 15 30.5 15.8954 30.5 17V41H44C45.1046 41 46 41.8954 46 43V47C46 48.1046 45.1046 49 44 49H23C21.8954 49 21 48.1046 21 47V17Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M39.5 19.5L47.5 24.5L39.5 29.5V19.5Z"
+    fill="#93C5FD"
+  />
+</svg>
