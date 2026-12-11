@@ -1,0 +1,6 @@
+{
+  "name": "Lumina Stream",
+  "description": "Modern dark glassmorphism Video-on-Demand and Live TV streaming platform with multi-profile parental controls, Smart TV remote navigation, and English, French, and Arabic support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

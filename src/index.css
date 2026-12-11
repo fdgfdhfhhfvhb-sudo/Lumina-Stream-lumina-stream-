@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-obsidian: #070a12;
+    --bg-surface: #0b101e;
+    --glass-bg: rgba(13, 20, 38, 0.62);
+    --glass-bg-elevated: rgba(17, 27, 50, 0.78);
+    --glass-border: rgba(148, 163, 184, 0.14);
+    --glass-border-highlight: rgba(96, 165, 250, 0.35);
+    --sapphire-500: #3b82f6;
+    --sapphire-600: #2563eb;
+    --sapphire-400: #60a5fa;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+  }
+
+  html {
+    color-scheme: dark;
+    background-color: var(--bg-obsidian);
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: 0.01em;
+    scroll-behavior: smooth;
+  }
+
+  html[dir="rtl"] {
+    font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-obsidian);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 15% -10%, rgba(37, 99, 235, 0.14), transparent 60%),
+      radial-gradient(ellipse 65% 45% at 90% 10%, rgba(59, 130, 246, 0.09), transparent 55%),
+      radial-gradient(ellipse 70% 50% at 50% 110%, rgba(30, 58, 138, 0.12), transparent 60%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Outfit', 'Cairo', sans-serif;
+    text-wrap: balance;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Frosted glass primitives with safe fallback for older Android 7.0 WebViews */
+.glass-panel {
+  background-color: rgba(12, 18, 34, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+@supports (backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px)) {
+  .glass-panel {
+    background-color: rgba(13, 20, 38, 0.58);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+  }
+}
+
+.glass-panel-elevated {
+  background-color: rgba(15, 23, 44, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 20px 50px -12px rgba(2, 6, 23, 0.72), 0 0 0 1px rgba(59, 130, 246, 0.06);
+}
+
+@supports (backdrop-filter: blur(24px)) or (-webkit-backdrop-filter: blur(24px)) {
+  .glass-panel-elevated {
+    background-color: rgba(15, 24, 46, 0.72);
+    -webkit-backdrop-filter: blur(26px) saturate(150%);
+    backdrop-filter: blur(26px) saturate(150%);
+  }
+}
+
+.glass-button {
+  background-color: rgba(30, 41, 59, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease;
+}
+
+@supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
+  .glass-button {
+    background-color: rgba(30, 41, 59, 0.45);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+.glass-button:hover {
+  background-color: rgba(51, 65, 85, 0.6);
+  border-color: rgba(96, 165, 250, 0.38);
+}
+
+/* Custom subtle scrollbars for horizontal carousels */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Smart TV 10-foot high-contrast focus state (active only in TV mode) */
+.tv-mode [data-tv-focusable]:focus,
+.tv-mode [data-tv-focusable].tv-focused {
+  outline: none;
+  box-shadow: 0 0 0 3px #60a5fa, 0 0 28px rgba(59, 130, 246, 0.55);
+  transform: scale(1.03);
+  z-index: 20;
+}
+
+/* Respect user reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Safe area padding for mobile bottom bar */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
