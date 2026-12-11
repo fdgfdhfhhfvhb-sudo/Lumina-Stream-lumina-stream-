@@ -45,21 +45,29 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
   const isNavActive = (itemPage: AppPage) => route.page === itemPage;
 
   // Smart TV ONLY Navigation Shell (never shown on phones, tablets, or regular desktops)
-  if (isTvMode) {
+  if (isTvMode && deviceMode === 'tv') {
     return (
-      <div className="min-h-screen flex flex-col bg-[#070A12]">
-        <header className="sticky top-0 z-40 px-10 py-5 glass-panel border-b border-slate-800/70">
-          <div className="max-w-[1600px] mx-auto flex items-center justify-between gap-8">
-            <div className="flex items-center gap-3 shrink-0">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#3B82F6] to-[#1D4ED8] flex items-center justify-center font-display font-bold text-white text-lg shadow-lg shadow-blue-950/60">
+      <div className="min-h-screen flex bg-[#070A12]">
+        <aside
+          aria-label="Smart TV Navigation"
+          className="sticky top-0 h-screen w-[240px] xl:w-[264px] shrink-0 glass-panel border-e border-slate-800/70 flex flex-col justify-between p-6 z-40"
+        >
+          <div className="flex flex-col gap-7">
+            <button
+              type="button"
+              data-tv-focusable="true"
+              onClick={() => navigate({ page: 'home' })}
+              className="flex items-center gap-3.5 text-start px-2.5 py-2 rounded-2xl focus-visible:outline-none"
+            >
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#3B82F6] to-[#1D4ED8] flex items-center justify-center font-display font-bold text-white text-lg shadow-lg shadow-blue-950/60 shrink-0">
                 L
               </div>
-              <span className="font-display text-xl font-bold tracking-tight text-white whitespace-nowrap">
+              <span className="font-display text-xl font-bold tracking-tight text-white truncate">
                 {t.brandName}
               </span>
-            </div>
+            </button>
 
-            <nav className="flex items-center gap-3" aria-label="TV Navigation">
+            <nav className="flex flex-col gap-2" aria-label="TV Navigation">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const active = isNavActive(item.page);
@@ -68,36 +76,55 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
                     key={item.page}
                     type="button"
                     data-tv-focusable="true"
+                    aria-current={active ? 'page' : undefined}
                     onClick={() => navigate({ page: item.page })}
-                    className={`flex items-center gap-2.5 px-5 py-3 rounded-xl text-base font-medium whitespace-nowrap shrink-0 transition-all ${
+                    className={`flex items-center gap-3.5 px-4 py-3.5 rounded-2xl text-base font-medium whitespace-nowrap transition-colors min-h-[52px] ${
                       active
-                        ? 'bg-[#2563EB] text-white shadow-lg shadow-blue-900/50'
+                        ? 'bg-[#2563EB] text-white shadow-lg shadow-blue-950/60'
                         : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
                     }`}
                   >
-                    <Icon className="w-5 h-5" />
-                    <span>{item.label}</span>
+                    <Icon className="w-5 h-5 shrink-0" />
+                    <span className="truncate">{item.label}</span>
                   </button>
                 );
               })}
             </nav>
+          </div>
 
-            <div className="flex items-center gap-3 shrink-0">
-              <span className="text-sm text-slate-400 hidden xl:inline">{t.nav.tvHint}</span>
-              <button
-                type="button"
-                data-tv-focusable="true"
-                onClick={() => navigate({ page: 'profile' })}
-                className="w-11 h-11 rounded-xl flex items-center justify-center text-white font-display font-bold border border-white/15"
+          {activeProfile && (
+            <button
+              type="button"
+              data-tv-focusable="true"
+              onClick={() => navigate({ page: 'profile' })}
+              className="flex items-center gap-3 p-3 rounded-2xl glass-button text-start w-full min-h-[56px]"
+            >
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-display font-bold text-base border border-white/15 shrink-0"
                 style={{ background: `linear-gradient(135deg, ${activeAvatar.from}, ${activeAvatar.to})` }}
               >
-                {activeProfile?.name?.charAt(0).toUpperCase() || activeAvatar.symbol}
-              </button>
+                {activeProfile.name.charAt(0).toUpperCase() || activeAvatar.symbol}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-white truncate">{activeProfile.name}</p>
+                <p className="text-xs text-slate-400 truncate font-mono-tabular">
+                  {activeProfile.maxAgeRating} · {languageLabel(activeProfile.language)}
+                </p>
+              </div>
+            </button>
+          )}
+        </aside>
+
+        <div className="flex-1 min-w-0 flex flex-col">
+          <div className="px-10 pt-5 pb-1 flex items-center justify-end">
+            <div className="flex items-center gap-2 text-xs text-slate-400 glass-panel px-4 py-2 rounded-xl">
+              <span className="font-mono-tabular text-[#60A5FA] font-semibold">D-PAD</span>
+              <span>{t.nav.tvHint}</span>
             </div>
           </div>
-        </header>
 
-        <main className="flex-1 w-full max-w-[1600px] mx-auto px-10 py-8">{children}</main>
+          <main className="flex-1 w-full max-w-[1600px] mx-auto px-10 py-6">{children}</main>
+        </div>
       </div>
     );
   }

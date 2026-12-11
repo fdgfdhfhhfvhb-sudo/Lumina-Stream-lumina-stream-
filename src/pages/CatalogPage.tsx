@@ -157,6 +157,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({ mode }) => {
               <button
                 type="button"
                 data-tv-focusable="true"
+                data-tv-autofocus="true"
                 onClick={handlePlayBanner}
                 className="px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#3B82F6] text-white text-sm font-semibold flex items-center gap-2 min-h-[42px]"
               >
@@ -189,6 +190,8 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({ mode }) => {
           <p className="text-sm text-slate-400 mb-6">{t.home.emptyWatchlistDesc}</p>
           <button
             type="button"
+            data-tv-focusable="true"
+            data-tv-autofocus="true"
             onClick={() => navigate({ page: 'home' })}
             className="px-5 py-3 rounded-xl bg-[#2563EB] hover:bg-[#3B82F6] text-xs font-semibold text-white transition-colors"
           >
@@ -231,6 +234,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({ mode }) => {
                 <Search className="w-4 h-4 text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
+                  data-tv-focusable="true"
                   value={filterText}
                   onChange={(e) => setFilterText(e.target.value)}
                   placeholder={t.catalog.filterPlaceholder}
@@ -240,6 +244,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({ mode }) => {
 
               <div className="flex flex-wrap items-center gap-3">
                 <select
+                  data-tv-focusable="true"
                   value={selectedGenre}
                   onChange={(e) => setSelectedGenre(e.target.value)}
                   className="px-3.5 py-2.5 rounded-xl glass-panel text-xs font-medium text-slate-200 focus:outline-none focus:border-[#3B82F6] min-h-[42px]"
@@ -255,6 +260,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({ mode }) => {
                 </select>
 
                 <select
+                  data-tv-focusable="true"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
                   className="px-3.5 py-2.5 rounded-xl glass-panel text-xs font-medium text-slate-200 focus:outline-none focus:border-[#3B82F6] min-h-[42px]"
@@ -290,6 +296,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({ mode }) => {
               <p className="text-sm text-slate-400 mb-5">{t.catalog.noMatchesDesc}</p>
               <button
                 type="button"
+                data-tv-focusable="true"
                 onClick={() => {
                   setCollectionTab('all');
                   setSelectedGenre('ALL');

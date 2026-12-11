@@ -166,6 +166,7 @@ export const DetailsPage: React.FC<{ mediaId?: string }> = ({ mediaId }) => {
               <button
                 type="button"
                 data-tv-focusable="true"
+                data-tv-autofocus="true"
                 onClick={() => handlePlay()}
                 className="px-6 py-3 rounded-xl bg-[#2563EB] hover:bg-[#3B82F6] text-white font-semibold text-sm flex items-center gap-2 shadow-lg shadow-blue-950/60 min-h-[46px] whitespace-nowrap"
               >
@@ -194,6 +195,7 @@ export const DetailsPage: React.FC<{ mediaId?: string }> = ({ mediaId }) => {
 
               <button
                 type="button"
+                data-tv-focusable="true"
                 onClick={() => setShowCustomUrlForm((v) => !v)}
                 className="px-4 py-3 rounded-xl glass-button text-slate-300 hover:text-white text-xs font-medium flex items-center gap-2 min-h-[46px] whitespace-nowrap"
               >
@@ -209,6 +211,7 @@ export const DetailsPage: React.FC<{ mediaId?: string }> = ({ mediaId }) => {
               >
                 <input
                   type="url"
+                  data-tv-focusable="true"
                   value={customUrlInput}
                   onChange={(e) => setCustomUrlInput(e.target.value)}
                   placeholder={t.player.urlPlaceholder}
@@ -216,6 +219,7 @@ export const DetailsPage: React.FC<{ mediaId?: string }> = ({ mediaId }) => {
                 />
                 <button
                   type="submit"
+                  data-tv-focusable="true"
                   className="px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#3B82F6] text-xs font-semibold text-white whitespace-nowrap"
                 >
                   {t.profile.saveName}

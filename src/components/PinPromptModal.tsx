@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Lock, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { isTvBackKey } from '../utils/deviceDetection';
 
 export const PinPromptModal: React.FC = () => {
   const { activeProfile, pinPromptState, closePinPrompt, t } = useApp();
@@ -13,6 +14,19 @@ export const PinPromptModal: React.FC = () => {
       setError(false);
     }
   }, [pinPromptState.open]);
+
+  useEffect(() => {
+    if (!pinPromptState.open) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (isTvBackKey(e.key, e.keyCode)) {
+        e.preventDefault();
+        e.stopPropagation();
+        closePinPrompt();
+      }
+    };
+    window.addEventListener('keydown', handleKey, true);
+    return () => window.removeEventListener('keydown', handleKey, true);
+  }, [pinPromptState.open, closePinPrompt]);
 
   if (!pinPromptState.open) return null;
 
@@ -29,6 +43,7 @@ export const PinPromptModal: React.FC = () => {
 
   return (
     <div
+      data-tv-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
@@ -36,6 +51,7 @@ export const PinPromptModal: React.FC = () => {
       <div className="w-full max-w-sm rounded-2xl glass-panel-elevated p-6 relative">
         <button
           type="button"
+          data-tv-focusable="true"
           onClick={closePinPrompt}
           className="absolute top-4 end-4 w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800/60"
           aria-label={t.profile.cancel}
@@ -58,6 +74,8 @@ export const PinPromptModal: React.FC = () => {
             inputMode="numeric"
             maxLength={4}
             autoFocus
+            data-tv-focusable="true"
+            data-tv-autofocus="true"
             value={pinInput}
             onChange={(e) => {
               setError(false);
@@ -72,6 +90,7 @@ export const PinPromptModal: React.FC = () => {
           <div className="flex items-center gap-3">
             <button
               type="button"
+              data-tv-focusable="true"
               onClick={closePinPrompt}
               className="flex-1 py-2.5 px-4 rounded-xl glass-button text-sm font-medium text-slate-200"
             >
@@ -79,6 +98,7 @@ export const PinPromptModal: React.FC = () => {
             </button>
             <button
               type="submit"
+              data-tv-focusable="true"
               className="flex-1 py-2.5 px-4 rounded-xl bg-[#2563EB] hover:bg-[#3B82F6] text-sm font-semibold text-white transition-colors"
             >
               {t.profile.unlockBtn}

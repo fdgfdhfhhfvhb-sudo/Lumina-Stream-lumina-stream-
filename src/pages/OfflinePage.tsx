@@ -18,7 +18,10 @@ export const OfflinePage: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-[#070A12]/95 backdrop-blur-xl">
+    <div
+      data-tv-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-[#070A12]/95 backdrop-blur-xl"
+    >
       <div className="w-full max-w-md glass-panel-elevated rounded-3xl p-8 flex flex-col items-center text-center">
         {/* Glassmorphism Offline Illustration */}
         <div className="relative w-20 h-20 rounded-2xl bg-[#2563EB]/15 border border-[#3B82F6]/30 flex items-center justify-center text-[#60A5FA] mb-6">
@@ -30,6 +33,8 @@ export const OfflinePage: React.FC = () => {
 
         <button
           type="button"
+          data-tv-focusable="true"
+          data-tv-autofocus="true"
           onClick={handleRetry}
           disabled={checking}
           className="w-full py-3.5 px-5 rounded-xl bg-[#2563EB] hover:bg-[#3B82F6] disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors min-h-[48px]"

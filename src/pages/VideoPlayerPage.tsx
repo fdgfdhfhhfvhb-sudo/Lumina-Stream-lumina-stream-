@@ -20,6 +20,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { MEDIA_CATALOG } from '../data/catalog';
 import { LanguageCode } from '../types/streaming';
+import { isTvBackKey } from '../utils/deviceDetection';
 
 function formatTime(totalSeconds: number): string {
   if (!Number.isFinite(totalSeconds) || totalSeconds < 0) return '00:00';
@@ -37,6 +38,7 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
   const {
     activeProfile,
     language,
+    isTvMode,
     t,
     goBack,
     navigate,
@@ -275,11 +277,36 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
     return () => document.removeEventListener('fullscreenchange', handleFsChange);
   }, []);
 
+  // Auto-focus inside open player popover in TV mode
+  useEffect(() => {
+    if (!isTvMode || openMenu === 'none') return;
+    const frame = window.requestAnimationFrame(() => {
+      const popover = document.querySelector<HTMLElement>('[data-tv-player-popover="true"]');
+      const firstBtn = popover?.querySelector<HTMLElement>('[data-tv-focusable="true"]');
+      firstBtn?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [isTvMode, openMenu]);
+
   // Keyboard & Smart TV Remote playback shortcuts
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target?.tagName === 'INPUT') return;
+      const isTextInput =
+        target?.tagName === 'INPUT' && (target as HTMLInputElement).type !== 'range';
+      if (isTextInput) return;
+
+      if (isTvMode) {
+        scheduleHideControls();
+      }
+
+      // Close open popover menu first on Back/Escape instead of leaving the player
+      if (openMenu !== 'none' && isTvBackKey(e.key, e.keyCode)) {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpenMenu('none');
+        return;
+      }
 
       if (e.key === ' ' || e.key === 'k' || e.key === 'MediaPlayPause') {
         e.preventDefault();
@@ -290,27 +317,51 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
       } else if (e.key === 'MediaPause') {
         e.preventDefault();
         videoRef.current?.pause();
-      } else if (e.key === 'ArrowRight' || e.key === 'MediaFastForward') {
+      } else if (e.key === 'MediaFastForward') {
         e.preventDefault();
         seekBy(10);
-      } else if (e.key === 'ArrowLeft' || e.key === 'MediaRewind') {
+      } else if (e.key === 'MediaRewind') {
         e.preventDefault();
         seekBy(-10);
+      } else if (!isTvMode && e.key === 'ArrowRight') {
+        e.preventDefault();
+        seekBy(10);
+      } else if (!isTvMode && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        seekBy(-10);
+      } else if (isTvMode && !showControls && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+        e.preventDefault();
+        e.stopPropagation();
+        seekBy(e.key === 'ArrowRight' ? 10 : -10);
+      } else if (isTvMode && !showControls && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        e.preventDefault();
+        e.stopPropagation();
+        scheduleHideControls();
       } else if (e.key === 'm' || e.key === 'M') {
         e.preventDefault();
         toggleMute();
       } else if (e.key === 'f' || e.key === 'F') {
         e.preventDefault();
         toggleFullscreen();
-      } else if (e.key === 'Escape' && !document.fullscreenElement) {
+      } else if (e.key === 'Escape' && !document.fullscreenElement && !isTvMode) {
         e.preventDefault();
         goBack();
       }
     };
 
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [togglePlay, seekBy, toggleMute, toggleFullscreen, goBack]);
+    window.addEventListener('keydown', handleKey, true);
+    return () => window.removeEventListener('keydown', handleKey, true);
+  }, [
+    isTvMode,
+    showControls,
+    openMenu,
+    scheduleHideControls,
+    togglePlay,
+    seekBy,
+    toggleMute,
+    toggleFullscreen,
+    goBack,
+  ]);
 
   const handleQualityChange = (levelIndex: number) => {
     setSelectedQuality(levelIndex);
@@ -442,7 +493,10 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
 
       {/* Graceful Stream Error Recovery Overlay */}
       {streamError && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center p-5 bg-[#070A12]/90 backdrop-blur-md">
+        <div
+          data-tv-modal="true"
+          className="absolute inset-0 z-30 flex items-center justify-center p-5 bg-[#070A12]/90 backdrop-blur-md"
+        >
           <div className="w-full max-w-lg glass-panel-elevated rounded-3xl p-7 flex flex-col gap-4">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
@@ -461,6 +515,7 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
             <form onSubmit={handleApplyCustomUrl} className="flex flex-col sm:flex-row gap-2.5">
               <input
                 type="url"
+                data-tv-focusable="true"
                 value={customUrlInput}
                 onChange={(e) => setCustomUrlInput(e.target.value)}
                 placeholder={t.player.urlPlaceholder}
@@ -468,6 +523,7 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
               />
               <button
                 type="submit"
+                data-tv-focusable="true"
                 className="px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#3B82F6] text-xs font-semibold text-white whitespace-nowrap"
               >
                 {t.player.applyUrl}
@@ -477,6 +533,7 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
             <div className="flex items-center justify-between pt-2">
               <button
                 type="button"
+                data-tv-focusable="true"
                 onClick={goBack}
                 className="px-4 py-2.5 rounded-xl glass-button text-xs font-medium text-slate-200"
               >
@@ -484,6 +541,8 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
               </button>
               <button
                 type="button"
+                data-tv-focusable="true"
+                data-tv-autofocus="true"
                 onClick={() => loadStream(activeStreamUrl)}
                 className="px-4 py-2.5 rounded-xl glass-button text-xs font-semibold text-[#60A5FA] flex items-center gap-1.5"
               >
@@ -556,6 +615,7 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
             </span>
             <input
               type="range"
+              data-tv-focusable="true"
               min={0}
               max={duration || 100}
               step={0.5}
@@ -580,6 +640,7 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
               <button
                 type="button"
                 data-tv-focusable="true"
+                data-tv-autofocus="true"
                 onClick={togglePlay}
                 className="w-11 h-11 rounded-xl bg-[#2563EB] hover:bg-[#3B82F6] text-white flex items-center justify-center transition-colors"
                 aria-label={isPlaying ? t.player.pause : t.player.play}
@@ -657,9 +718,14 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
                   <span className="hidden md:inline">{t.player.subtitles}</span>
                 </button>
                 {openMenu === 'subtitles' && (
-                  <div className="absolute bottom-14 end-0 w-44 glass-panel-elevated rounded-2xl p-2 flex flex-col gap-1 z-30">
+                  <div
+                    data-tv-modal="true"
+                    data-tv-player-popover="true"
+                    className="absolute bottom-14 end-0 w-44 glass-panel-elevated rounded-2xl p-2 flex flex-col gap-1 z-30"
+                  >
                     <button
                       type="button"
+                      data-tv-focusable="true"
                       onClick={() => {
                         setSubtitleLang('off');
                         setOpenMenu('none');
@@ -674,6 +740,7 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
                       <button
                         key={sub.lang}
                         type="button"
+                        data-tv-focusable="true"
                         onClick={() => {
                           setSubtitleLang(sub.lang);
                           setOpenMenu('none');
@@ -703,12 +770,17 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
                   <span className="hidden md:inline">{t.player.audio}</span>
                 </button>
                 {openMenu === 'audio' && (
-                  <div className="absolute bottom-14 end-0 w-52 glass-panel-elevated rounded-2xl p-2 flex flex-col gap-1 z-30">
+                  <div
+                    data-tv-modal="true"
+                    data-tv-player-popover="true"
+                    className="absolute bottom-14 end-0 w-52 glass-panel-elevated rounded-2xl p-2 flex flex-col gap-1 z-30"
+                  >
                     {hlsAudioTracks.length > 0
                       ? hlsAudioTracks.map((tr) => (
                           <button
                             key={tr.id}
                             type="button"
+                            data-tv-focusable="true"
                             onClick={() => handleAudioChange(String(tr.id), tr.id)}
                             className={`px-3 py-2 rounded-xl text-xs text-start ${
                               selectedAudioId === String(tr.id)
@@ -723,6 +795,7 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
                           <button
                             key={tr.id}
                             type="button"
+                            data-tv-focusable="true"
                             onClick={() => handleAudioChange(tr.id)}
                             className={`px-3 py-2 rounded-xl text-xs text-start ${
                               selectedAudioId === tr.id
@@ -749,7 +822,11 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
                   <span className="font-mono-tabular">{playbackSpeed}x</span>
                 </button>
                 {openMenu === 'settings' && (
-                  <div className="absolute bottom-14 end-0 w-56 glass-panel-elevated rounded-2xl p-3 flex flex-col gap-3 z-30">
+                  <div
+                    data-tv-modal="true"
+                    data-tv-player-popover="true"
+                    className="absolute bottom-14 end-0 w-56 glass-panel-elevated rounded-2xl p-3 flex flex-col gap-3 z-30"
+                  >
                     <div>
                       <p className="text-[11px] font-medium text-slate-400 mb-1.5">
                         {t.player.speed}
@@ -759,6 +836,7 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
                           <button
                             key={sp}
                             type="button"
+                            data-tv-focusable="true"
                             onClick={() => handleSpeedChange(sp)}
                             className={`py-1.5 rounded-lg text-xs font-mono-tabular ${
                               playbackSpeed === sp
@@ -780,6 +858,7 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
                         <div className="flex flex-col gap-1">
                           <button
                             type="button"
+                            data-tv-focusable="true"
                             onClick={() => handleQualityChange(-1)}
                             className={`px-2.5 py-1.5 rounded-lg text-xs text-start ${
                               selectedQuality === -1
@@ -793,6 +872,7 @@ export const VideoPlayerPage: React.FC<{ mediaId?: string; episodeId?: string }>
                             <button
                               key={lvl.index}
                               type="button"
+                              data-tv-focusable="true"
                               onClick={() => handleQualityChange(lvl.index)}
                               className={`px-2.5 py-1.5 rounded-lg text-xs text-start font-mono-tabular ${
                                 selectedQuality === lvl.index

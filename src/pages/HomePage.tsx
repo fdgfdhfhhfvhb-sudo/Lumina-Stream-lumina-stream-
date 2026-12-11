@@ -60,8 +60,9 @@ const CarouselRow: React.FC<CarouselRowProps> = ({ title, items, historyMap, onS
           {onSeeAll && (
             <button
               type="button"
+              data-tv-focusable="true"
               onClick={onSeeAll}
-              className="text-xs font-medium text-[#60A5FA] hover:text-white transition-colors px-2 py-1 whitespace-nowrap"
+              className="text-xs font-medium text-[#60A5FA] hover:text-white transition-colors px-2.5 py-1.5 rounded-lg whitespace-nowrap"
             >
               →
             </button>
@@ -71,7 +72,7 @@ const CarouselRow: React.FC<CarouselRowProps> = ({ title, items, historyMap, onS
 
       <div
         ref={scrollRef}
-        className="flex items-stretch gap-4 overflow-x-auto no-scrollbar pb-2"
+        className="flex items-stretch gap-4 overflow-x-auto no-scrollbar px-2 py-2.5 -mx-2"
       >
         {items.map((item) => (
           <MediaCard
@@ -276,6 +277,7 @@ export const HomePage: React.FC = () => {
             <button
               type="button"
               data-tv-focusable="true"
+              data-tv-autofocus="true"
               onClick={handlePlayHero}
               className="px-6 py-3 rounded-xl bg-[#2563EB] hover:bg-[#3B82F6] text-white font-semibold text-sm flex items-center gap-2 transition-colors shadow-lg shadow-blue-950/60 min-h-[44px] whitespace-nowrap"
             >
@@ -321,9 +323,10 @@ export const HomePage: React.FC = () => {
               <button
                 key={f.id}
                 type="button"
+                data-tv-focusable="true"
                 onClick={() => setHeroIndex(idx)}
                 aria-label={f.title[language]}
-                className={`h-1.5 rounded-full transition-all ${
+                className={`h-2 rounded-full transition-all ${
                   idx === heroIndex % allowedFeatured.length
                     ? 'w-8 bg-[#3B82F6]'
                     : 'w-2.5 bg-slate-500/60 hover:bg-slate-400'
@@ -362,6 +365,7 @@ export const HomePage: React.FC = () => {
             </div>
             <button
               type="button"
+              data-tv-focusable="true"
               onClick={() => navigate({ page: 'movies' })}
               className="px-4 py-2.5 rounded-xl glass-button text-xs font-medium text-white whitespace-nowrap shrink-0 self-start sm:self-center min-h-[40px]"
             >
@@ -399,6 +403,7 @@ export const HomePage: React.FC = () => {
             </div>
             <button
               type="button"
+              data-tv-focusable="true"
               onClick={() => navigate({ page: 'search' })}
               className="px-4 py-2.5 rounded-xl glass-button text-xs font-medium text-white whitespace-nowrap shrink-0 self-start sm:self-center min-h-[40px]"
             >

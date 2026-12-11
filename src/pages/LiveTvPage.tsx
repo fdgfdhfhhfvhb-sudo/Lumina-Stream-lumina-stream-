@@ -53,6 +53,7 @@ export const LiveTvPage: React.FC = () => {
             key={cat}
             type="button"
             data-tv-focusable="true"
+            data-tv-autofocus={cat === 'All' ? 'true' : undefined}
             onClick={() => setSelectedCategory(cat)}
             className={`px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 transition-colors min-h-[40px] ${
               selectedCategory === cat

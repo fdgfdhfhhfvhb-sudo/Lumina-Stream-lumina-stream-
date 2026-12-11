@@ -93,6 +93,7 @@ export const SearchPage: React.FC = () => {
         <input
           type="search"
           data-tv-focusable="true"
+          data-tv-autofocus="true"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t.search.placeholder}
@@ -101,6 +102,7 @@ export const SearchPage: React.FC = () => {
         {query && (
           <button
             type="button"
+            data-tv-focusable="true"
             onClick={() => setQuery('')}
             className="absolute end-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-white"
             aria-label="Clear query"
@@ -136,6 +138,7 @@ export const SearchPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-3">
           <select
+            data-tv-focusable="true"
             value={selectedGenre}
             onChange={(e) => setSelectedGenre(e.target.value)}
             className="px-3.5 py-2 rounded-xl glass-panel text-xs font-medium text-slate-200 focus:outline-none focus:border-[#3B82F6] min-h-[40px]"
@@ -151,6 +154,7 @@ export const SearchPage: React.FC = () => {
           </select>
 
           <select
+            data-tv-focusable="true"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
             className="px-3.5 py-2 rounded-xl glass-panel text-xs font-medium text-slate-200 focus:outline-none focus:border-[#3B82F6] min-h-[40px]"
@@ -179,6 +183,7 @@ export const SearchPage: React.FC = () => {
               </div>
               <button
                 type="button"
+                data-tv-focusable="true"
                 onClick={clearSearchHistory}
                 className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-rose-400 transition-colors"
               >
@@ -191,6 +196,7 @@ export const SearchPage: React.FC = () => {
                 <button
                   key={term}
                   type="button"
+                  data-tv-focusable="true"
                   onClick={() => setQuery(term)}
                   className="px-3 py-1.5 rounded-lg glass-button text-xs text-slate-200"
                 >
@@ -207,6 +213,7 @@ export const SearchPage: React.FC = () => {
             <button
               key={sug}
               type="button"
+              data-tv-focusable="true"
               onClick={() => applySuggestion(sug)}
               className="px-3 py-1.5 rounded-lg glass-button text-xs text-slate-300 hover:text-white"
             >
@@ -239,6 +246,7 @@ export const SearchPage: React.FC = () => {
           <p className="text-sm text-slate-400 mb-6">{t.search.emptyDesc}</p>
           <button
             type="button"
+            data-tv-focusable="true"
             onClick={() => {
               setQuery('');
               setCategory('all');

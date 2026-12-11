@@ -158,12 +158,14 @@ export const ProfilePage: React.FC = () => {
                     type="text"
                     autoFocus
                     maxLength={28}
+                    data-tv-focusable="true"
                     value={renameValue}
                     onChange={(e) => setRenameValue(e.target.value)}
                     className="px-3 py-1.5 rounded-xl bg-[#070A12]/80 border border-slate-700 text-sm text-white focus:outline-none focus:border-[#3B82F6]"
                   />
                   <button
                     type="submit"
+                    data-tv-focusable="true"
                     className="px-3 py-1.5 rounded-xl bg-[#2563EB] text-xs font-semibold text-white"
                   >
                     {t.profile.saveName}
@@ -176,6 +178,7 @@ export const ProfilePage: React.FC = () => {
                   </h2>
                   <button
                     type="button"
+                    data-tv-focusable="true"
                     onClick={() => {
                       setRenameValue(activeProfile.name);
                       setEditingName(true);
@@ -203,6 +206,7 @@ export const ProfilePage: React.FC = () => {
                   <button
                     key={av.id}
                     type="button"
+                    data-tv-focusable="true"
                     onClick={() => updateProfileAvatar(activeProfile.id, av.id)}
                     aria-label={av.label}
                     className={`w-10 h-10 rounded-xl flex items-center justify-center text-white font-display font-bold text-sm transition-transform ${
@@ -242,11 +246,12 @@ export const ProfilePage: React.FC = () => {
                   <button
                     type="button"
                     data-tv-focusable="true"
+                    data-tv-autofocus={isActive ? 'true' : undefined}
                     onClick={() => {
                       switchProfile(prof.id);
                       setParentalUnlocked(!prof.parentalPin);
                     }}
-                    className="flex items-center gap-3 text-start min-w-0 flex-1"
+                    className="flex items-center gap-3 text-start min-w-0 flex-1 rounded-xl"
                   >
                     <div
                       className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-display font-bold text-sm shrink-0"
@@ -265,6 +270,7 @@ export const ProfilePage: React.FC = () => {
                   {profiles.length > 1 && (
                     <button
                       type="button"
+                      data-tv-focusable="true"
                       onClick={() => handleDeleteProfile(prof.id)}
                       className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800/60"
                       aria-label={t.profile.deleteProfile}
@@ -288,6 +294,7 @@ export const ProfilePage: React.FC = () => {
               <input
                 type="text"
                 maxLength={28}
+                data-tv-focusable="true"
                 value={newProfileName}
                 onChange={(e) => setNewProfileName(e.target.value)}
                 placeholder={t.profile.newProfilePlaceholder}
@@ -298,6 +305,7 @@ export const ProfilePage: React.FC = () => {
             <label className="flex items-center gap-2 text-xs text-slate-300 px-3 py-2 rounded-xl bg-[#070A12]/45 border border-slate-800 cursor-pointer">
               <input
                 type="checkbox"
+                data-tv-focusable="true"
                 checked={newProfileChild}
                 onChange={(e) => setNewProfileChild(e.target.checked)}
                 className="w-4 h-4 accent-[#3B82F6]"
@@ -307,6 +315,7 @@ export const ProfilePage: React.FC = () => {
 
             <button
               type="submit"
+              data-tv-focusable="true"
               className="px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#3B82F6] text-xs font-semibold text-white flex items-center justify-center gap-1.5 whitespace-nowrap min-h-[42px]"
             >
               <Plus className="w-4 h-4" />
@@ -373,6 +382,7 @@ export const ProfilePage: React.FC = () => {
           {activeProfile.parentalPin && !parentalUnlocked && (
             <button
               type="button"
+              data-tv-focusable="true"
               onClick={() => requestParentalUnlock(() => setParentalUnlocked(true))}
               className="px-4 py-2 rounded-xl bg-[#2563EB] text-xs font-semibold text-white flex items-center gap-1.5 shrink-0"
             >
@@ -388,6 +398,7 @@ export const ProfilePage: React.FC = () => {
             <span className="text-sm font-medium text-slate-200">{t.profile.childFriendlyMode}</span>
             <input
               type="checkbox"
+              data-tv-focusable="true"
               checked={activeProfile.isChild}
               onChange={(e) => {
                 const nextChild = e.target.checked;
@@ -409,6 +420,7 @@ export const ProfilePage: React.FC = () => {
                 <button
                   key={rating}
                   type="button"
+                  data-tv-focusable="true"
                   onClick={() =>
                     withParentalAccess(() => updateParentalSettings({ maxAgeRating: rating }))
                   }
@@ -435,6 +447,7 @@ export const ProfilePage: React.FC = () => {
                 <button
                   key={genre}
                   type="button"
+                  data-tv-focusable="true"
                   onClick={() => toggleRestrictedGenre(genre)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-colors ${
                     restricted
@@ -458,6 +471,7 @@ export const ProfilePage: React.FC = () => {
                 type="password"
                 inputMode="numeric"
                 maxLength={4}
+                data-tv-focusable="true"
                 value={pinInput}
                 onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
                 placeholder={t.profile.pinPlaceholder}
@@ -465,6 +479,7 @@ export const ProfilePage: React.FC = () => {
               />
               <button
                 type="submit"
+                data-tv-focusable="true"
                 disabled={pinInput.length !== 4}
                 className="px-4 py-2 rounded-xl bg-[#2563EB] disabled:opacity-50 text-xs font-semibold text-white"
               >
@@ -475,6 +490,7 @@ export const ProfilePage: React.FC = () => {
             {activeProfile.parentalPin && (
               <button
                 type="button"
+                data-tv-focusable="true"
                 onClick={() => withParentalAccess(() => updateParentalSettings({ parentalPin: null }))}
                 className="px-3 py-2 rounded-xl glass-button text-xs font-medium text-rose-300"
               >
@@ -498,6 +514,7 @@ export const ProfilePage: React.FC = () => {
           {watchHistoryItems.length > 0 && (
             <button
               type="button"
+              data-tv-focusable="true"
               onClick={clearWatchHistory}
               className="px-3.5 py-2 rounded-xl glass-button text-xs font-medium text-rose-300 hover:text-rose-200"
             >
@@ -517,6 +534,7 @@ export const ProfilePage: React.FC = () => {
               >
                 <button
                   type="button"
+                  data-tv-focusable="true"
                   onClick={() =>
                     navigate({
                       page: 'player',
@@ -524,7 +542,7 @@ export const ProfilePage: React.FC = () => {
                       episodeId: entry.episodeId,
                     })
                   }
-                  className="text-start min-w-0 flex-1"
+                  className="text-start min-w-0 flex-1 rounded-xl p-1"
                 >
                   <p className="text-sm font-semibold text-white truncate">
                     {media.title[language]}
@@ -544,6 +562,7 @@ export const ProfilePage: React.FC = () => {
                 </button>
                 <button
                   type="button"
+                  data-tv-focusable="true"
                   onClick={() => removeWatchHistoryEntry(entry.mediaId, entry.episodeId)}
                   className="px-3 py-1.5 rounded-lg glass-button text-xs text-slate-300 hover:text-rose-300 shrink-0"
                 >
@@ -572,8 +591,9 @@ export const ProfilePage: React.FC = () => {
               <div key={m.id} className="py-3 flex items-center justify-between gap-4">
                 <button
                   type="button"
+                  data-tv-focusable="true"
                   onClick={() => navigate({ page: 'details', mediaId: m.id })}
-                  className="text-start min-w-0 flex-1"
+                  className="text-start min-w-0 flex-1 rounded-xl p-1"
                 >
                   <p className="text-sm font-semibold text-white truncate">{m.title[language]}</p>
                   <p className="text-xs text-slate-400 font-mono-tabular">
@@ -582,6 +602,7 @@ export const ProfilePage: React.FC = () => {
                 </button>
                 <button
                   type="button"
+                  data-tv-focusable="true"
                   onClick={() => toggleWatchlist(m.id)}
                   className="px-3 py-1.5 rounded-lg glass-button text-xs text-slate-300 hover:text-rose-300 shrink-0"
                 >
@@ -610,6 +631,7 @@ export const ProfilePage: React.FC = () => {
         {customStreamCount > 0 && (
           <button
             type="button"
+            data-tv-focusable="true"
             onClick={clearAllCustomStreams}
             className="px-4 py-2 rounded-xl glass-button text-xs font-medium text-rose-300 whitespace-nowrap shrink-0"
           >

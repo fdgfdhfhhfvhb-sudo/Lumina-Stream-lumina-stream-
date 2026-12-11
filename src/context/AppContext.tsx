@@ -9,7 +9,13 @@ import {
   UserProfile,
   WatchHistoryEntry,
 } from '../types/streaming';
-import { detectDeviceMode, detectIsMobileOrTablet, isSmartTvRemoteKey } from '../utils/deviceDetection';
+import {
+  detectDeviceMode,
+  detectIsMobileOrTablet,
+  isSmartTvRemoteKey,
+  isTvBackKey,
+  isTvSelectKey,
+} from '../utils/deviceDetection';
 import {
   createNewProfile,
   loadActiveProfileId,
@@ -161,36 +167,107 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setRoute({ page: activeProfile ? 'home' : 'enter-name' });
   }, [activeProfile]);
 
-  // Detect physical Smart TV remote keys (ignored on mobile/tablet touchscreens)
+  // Helper to collect visible TV-focusable elements within the active modal (if any) or document
+  const getTvFocusContext = useCallback((): { scope: ParentNode; focusables: HTMLElement[] } => {
+    const modals = Array.from(document.querySelectorAll<HTMLElement>('[data-tv-modal="true"]')).filter(
+      (el) => el.offsetParent !== null || getComputedStyle(el).position === 'fixed'
+    );
+    const scope: ParentNode = modals.length > 0 ? modals[modals.length - 1] : document;
+    const focusables = Array.from(
+      scope.querySelectorAll<HTMLElement>('[data-tv-focusable="true"]')
+    ).filter((el) => {
+      if ((el as HTMLButtonElement).disabled) return false;
+      const style = getComputedStyle(el);
+      if (style.visibility === 'hidden' || style.display === 'none') return false;
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    });
+    return { scope, focusables };
+  }, []);
+
+  // Auto-focus primary Smart TV target when route or modal state changes (TV mode only)
+  useEffect(() => {
+    if (!isTvMode) return;
+    const frame = window.requestAnimationFrame(() => {
+      const { scope, focusables } = getTvFocusContext();
+      if (focusables.length === 0) return;
+
+      const active = document.activeElement as HTMLElement | null;
+      if (active && focusables.includes(active)) return;
+
+      const preferred =
+        (scope.querySelector<HTMLElement>('[data-tv-autofocus="true"]') ??
+          scope.querySelector<HTMLElement>('main [data-tv-focusable="true"]') ??
+          focusables[0]) || null;
+
+      if (preferred && focusables.includes(preferred)) {
+        preferred.focus({ preventScroll: true });
+      } else {
+        focusables[0].focus({ preventScroll: true });
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [
+    isTvMode,
+    route.page,
+    route.mediaId,
+    route.episodeId,
+    route.channelId,
+    pinPromptState.open,
+    isOnline,
+    getTvFocusContext,
+  ]);
+
+  // Detect physical Smart TV remote keys & handle 10-foot D-pad navigation (never on mobile/tablet)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (detectIsMobileOrTablet()) return;
 
-      if (isSmartTvRemoteKey(e.key)) {
+      if (isSmartTvRemoteKey(e.key, e.keyCode)) {
         setRemoteDetected(true);
       }
 
-      if (!isTvMode) return;
+      if (!isTvMode || e.defaultPrevented) return;
 
       const target = e.target as HTMLElement | null;
-      const isInput =
-        target?.tagName === 'INPUT' ||
-        target?.tagName === 'TEXTAREA' ||
-        target?.tagName === 'SELECT';
+      const tagName = target?.tagName;
+      const inputType = tagName === 'INPUT' ? (target as HTMLInputElement).type : '';
+      const isTextEntry =
+        tagName === 'TEXTAREA' ||
+        (tagName === 'INPUT' &&
+          inputType !== 'checkbox' &&
+          inputType !== 'radio' &&
+          inputType !== 'range' &&
+          inputType !== 'button' &&
+          inputType !== 'submit');
+      const isRangeInput = tagName === 'INPUT' && inputType === 'range';
+      const isSelectInput = tagName === 'SELECT';
 
-      if (e.key === 'Escape' || (e.key === 'Backspace' && !isInput)) {
+      if (isTvBackKey(e.key, e.keyCode) || (e.key === 'Backspace' && !isTextEntry)) {
         e.preventDefault();
         goBack();
         return;
       }
 
-      if (isInput) return;
+      // Support Android TV / Fire TV DPAD_CENTER / Select keys
+      if (isTvSelectKey(e.key, e.keyCode) && !isTextEntry) {
+        const active = document.activeElement as HTMLElement | null;
+        if (active && active.getAttribute('data-tv-focusable') === 'true') {
+          e.preventDefault();
+          active.click();
+          return;
+        }
+      }
+
+      // Inside text input: allow left/right caret movement, let Up/Down move to adjacent UI
+      if (isTextEntry && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+      // Inside range slider: allow left/right scrubbing, let Up/Down move off slider
+      if (isRangeInput && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+      // Inside select dropdown: allow Up/Down option selection
+      if (isSelectInput && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) return;
 
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-        const focusables = Array.from(
-          document.querySelectorAll<HTMLElement>('[data-tv-focusable="true"]')
-        ).filter((el) => el.offsetParent !== null);
-
+        const { scope, focusables } = getTvFocusContext();
         if (focusables.length === 0) return;
 
         const currentEl = document.activeElement as HTMLElement | null;
@@ -198,8 +275,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         if (currentIndex === -1) {
           e.preventDefault();
-          focusables[0].focus();
-          focusables[0].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+          const initial =
+            scope.querySelector<HTMLElement>('[data-tv-autofocus="true"]') || focusables[0];
+          const targetEl = focusables.includes(initial) ? initial : focusables[0];
+          targetEl.focus({ preventScroll: true });
+          targetEl.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
           return;
         }
 
@@ -219,19 +299,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           const dy = ty - cy;
 
           const valid =
-            (e.key === 'ArrowRight' && dx > 12) ||
-            (e.key === 'ArrowLeft' && dx < -12) ||
-            (e.key === 'ArrowDown' && dy > 12) ||
-            (e.key === 'ArrowUp' && dy < -12);
+            (e.key === 'ArrowRight' && dx > 8) ||
+            (e.key === 'ArrowLeft' && dx < -8) ||
+            (e.key === 'ArrowDown' && dy > 8) ||
+            (e.key === 'ArrowUp' && dy < -8);
 
           if (!valid) continue;
 
-          const primaryDist =
-            e.key === 'ArrowRight' || e.key === 'ArrowLeft' ? Math.abs(dx) : Math.abs(dy);
-          const crossDist =
-            e.key === 'ArrowRight' || e.key === 'ArrowLeft' ? Math.abs(dy) : Math.abs(dx);
+          const isHorizontal = e.key === 'ArrowRight' || e.key === 'ArrowLeft';
+          const primaryDist = isHorizontal ? Math.abs(dx) : Math.abs(dy);
+          const crossDist = isHorizontal ? Math.abs(dy) : Math.abs(dx);
+          const crossWeight = isHorizontal ? 2.6 : 1.6;
 
-          const score = primaryDist + crossDist * 2.2;
+          const score = primaryDist + crossDist * crossWeight;
           if (score < bestScore) {
             bestScore = score;
             bestEl = candidate;
@@ -240,15 +320,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         if (bestEl) {
           e.preventDefault();
-          bestEl.focus();
-          bestEl.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+          bestEl.focus({ preventScroll: true });
+          bestEl.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
         }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isTvMode, goBack]);
+  }, [isTvMode, goBack, getTvFocusContext]);
 
   // Splash auto-navigation: always flows smoothly to Enter Your Name on first visit,
   // or directly to Home if the user already created a profile previously.

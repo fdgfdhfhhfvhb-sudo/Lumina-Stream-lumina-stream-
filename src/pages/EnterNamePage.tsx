@@ -48,6 +48,7 @@ export const EnterNamePage: React.FC = () => {
               <button
                 key={item.code}
                 type="button"
+                data-tv-focusable="true"
                 onClick={() => setLanguage(item.code)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                   language === item.code
@@ -73,6 +74,7 @@ export const EnterNamePage: React.FC = () => {
               autoFocus
               maxLength={28}
               data-tv-focusable="true"
+              data-tv-autofocus="true"
               value={name}
               onChange={(e) => {
                 setError(false);
@@ -87,6 +89,7 @@ export const EnterNamePage: React.FC = () => {
           <label className="flex items-center gap-3 p-3.5 rounded-xl bg-[#070A12]/45 border border-slate-800/80 cursor-pointer hover:border-slate-700 transition-colors">
             <input
               type="checkbox"
+              data-tv-focusable="true"
               checked={isChild}
               onChange={(e) => setIsChild(e.target.checked)}
               className="w-4 h-4 accent-[#3B82F6] rounded"

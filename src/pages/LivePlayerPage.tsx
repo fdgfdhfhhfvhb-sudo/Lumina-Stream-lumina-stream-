@@ -15,10 +15,11 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LIVE_CHANNELS } from '../data/catalog';
+import { isTvBackKey } from '../utils/deviceDetection';
 import { isRatingAllowed } from '../utils/storage';
 
 export const LivePlayerPage: React.FC<{ channelId?: string }> = ({ channelId }) => {
-  const { activeProfile, language, t, goBack, navigate, setCustomStreamUrl } = useApp();
+  const { activeProfile, language, isTvMode, t, goBack, navigate, setCustomStreamUrl } = useApp();
 
   const availableChannels = useMemo(() => {
     if (!activeProfile?.isChild) return LIVE_CHANNELS;
@@ -117,15 +118,37 @@ export const LivePlayerPage: React.FC<{ channelId?: string }> = ({ channelId }) 
     return () => document.removeEventListener('fullscreenchange', onFs);
   }, []);
 
+  // Auto-focus active channel when channel drawer opens in TV mode
+  useEffect(() => {
+    if (!isTvMode || !drawerOpen) return;
+    const frame = window.requestAnimationFrame(() => {
+      const drawer = document.querySelector<HTMLElement>('[data-tv-live-drawer="true"]');
+      const preferred =
+        drawer?.querySelector<HTMLElement>('[data-tv-autofocus="true"]') ||
+        drawer?.querySelector<HTMLElement>('[data-tv-focusable="true"]');
+      preferred?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [isTvMode, drawerOpen]);
+
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target?.tagName === 'INPUT') return;
+      const isTextInput =
+        target?.tagName === 'INPUT' && (target as HTMLInputElement).type !== 'range';
+      if (isTextInput) return;
 
-      if (e.key === 'ChannelUp') {
+      if (drawerOpen && isTvBackKey(e.key, e.keyCode)) {
+        e.preventDefault();
+        e.stopPropagation();
+        setDrawerOpen(false);
+        return;
+      }
+
+      if (e.key === 'ChannelUp' || e.key === 'PageUp' || e.keyCode === 427) {
         e.preventDefault();
         switchChannelByOffset(1);
-      } else if (e.key === 'ChannelDown') {
+      } else if (e.key === 'ChannelDown' || e.key === 'PageDown' || e.keyCode === 428) {
         e.preventDefault();
         switchChannelByOffset(-1);
       } else if (e.key === 'm' || e.key === 'M') {
@@ -135,13 +158,13 @@ export const LivePlayerPage: React.FC<{ channelId?: string }> = ({ channelId }) 
         }
       } else if (e.key === 'f' || e.key === 'F') {
         toggleFullscreen();
-      } else if (e.key === 'Escape' && !document.fullscreenElement) {
+      } else if (e.key === 'Escape' && !document.fullscreenElement && !isTvMode) {
         goBack();
       }
     };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [switchChannelByOffset, toggleFullscreen, goBack]);
+    window.addEventListener('keydown', handleKey, true);
+    return () => window.removeEventListener('keydown', handleKey, true);
+  }, [drawerOpen, isTvMode, switchChannelByOffset, toggleFullscreen, goBack]);
 
   const handleApplyCustomUrl = (e: React.FormEvent) => {
     e.preventDefault();
@@ -181,7 +204,10 @@ export const LivePlayerPage: React.FC<{ channelId?: string }> = ({ channelId }) 
 
       {/* Unavailable Live Stream Recovery */}
       {streamError && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center p-5 bg-[#070A12]/90 backdrop-blur-md">
+        <div
+          data-tv-modal="true"
+          className="absolute inset-0 z-30 flex items-center justify-center p-5 bg-[#070A12]/90 backdrop-blur-md"
+        >
           <div className="w-full max-w-lg glass-panel-elevated rounded-3xl p-7 flex flex-col gap-4">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
@@ -199,6 +225,7 @@ export const LivePlayerPage: React.FC<{ channelId?: string }> = ({ channelId }) 
             <form onSubmit={handleApplyCustomUrl} className="flex flex-col sm:flex-row gap-2.5">
               <input
                 type="url"
+                data-tv-focusable="true"
                 value={customUrlInput}
                 onChange={(e) => setCustomUrlInput(e.target.value)}
                 placeholder={t.player.urlPlaceholder}
@@ -206,6 +233,7 @@ export const LivePlayerPage: React.FC<{ channelId?: string }> = ({ channelId }) 
               />
               <button
                 type="submit"
+                data-tv-focusable="true"
                 className="px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#3B82F6] text-xs font-semibold text-white whitespace-nowrap"
               >
                 {t.player.applyUrl}
@@ -215,6 +243,7 @@ export const LivePlayerPage: React.FC<{ channelId?: string }> = ({ channelId }) 
             <div className="flex items-center justify-between pt-2">
               <button
                 type="button"
+                data-tv-focusable="true"
                 onClick={goBack}
                 className="px-4 py-2.5 rounded-xl glass-button text-xs font-medium text-slate-200"
               >
@@ -222,6 +251,8 @@ export const LivePlayerPage: React.FC<{ channelId?: string }> = ({ channelId }) 
               </button>
               <button
                 type="button"
+                data-tv-focusable="true"
+                data-tv-autofocus="true"
                 onClick={() => loadChannelStream(activeStreamUrl)}
                 className="px-4 py-2.5 rounded-xl glass-button text-xs font-semibold text-[#60A5FA] flex items-center gap-1.5"
               >
@@ -363,13 +394,18 @@ export const LivePlayerPage: React.FC<{ channelId?: string }> = ({ channelId }) 
 
       {/* Channel Switcher Glass Drawer */}
       {drawerOpen && (
-        <aside className="absolute inset-y-0 end-0 z-30 w-full max-w-xs glass-panel-elevated border-s border-slate-800 p-5 flex flex-col gap-4 overflow-y-auto">
+        <aside
+          data-tv-modal="true"
+          data-tv-live-drawer="true"
+          className="absolute inset-y-0 end-0 z-30 w-full max-w-xs glass-panel-elevated border-s border-slate-800 p-5 flex flex-col gap-4 overflow-y-auto"
+        >
           <div className="flex items-center justify-between">
             <h2 className="font-display text-lg font-semibold text-white">
               {t.liveTv.switchChannel}
             </h2>
             <button
               type="button"
+              data-tv-focusable="true"
               onClick={() => setDrawerOpen(false)}
               className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-white"
             >
@@ -385,6 +421,7 @@ export const LivePlayerPage: React.FC<{ channelId?: string }> = ({ channelId }) 
                   key={ch.id}
                   type="button"
                   data-tv-focusable="true"
+                  data-tv-autofocus={active ? 'true' : undefined}
                   onClick={() => {
                     navigate({ page: 'live-player', channelId: ch.id });
                     setDrawerOpen(false);
